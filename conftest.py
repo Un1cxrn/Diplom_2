@@ -13,7 +13,8 @@ def api_client():
 def unique_user(api_client):
     user_data = generate_user_data()
     response = api_client.register_user(user_data)
-    assert response.status_code == 200, f"Не удалось создать пользователя: {response.text}"
+    if response.status_code != 200:
+        raise RuntimeError(f"Не удалось создать пользователя: {response.text}")
     token = response.json().get("accessToken")
     return {"data": user_data, "token": token, "response": response}
 
@@ -21,5 +22,6 @@ def unique_user(api_client):
 @pytest.fixture
 def ingredients(api_client):
     response = api_client.get_ingredients()
-    assert response.status_code == 200
+    if response.status_code != 200:
+        raise RuntimeError(f"Не удалось получить ингредиенты: {response.text}")
     return [item["_id"] for item in response.json().get("data", [])]
